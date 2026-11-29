@@ -3,6 +3,71 @@ document.addEventListener("DOMContentLoaded", () => {
   const activitySelect = document.getElementById("activity");
   const signupForm = document.getElementById("signup-form");
   const messageDiv = document.getElementById("message");
+  const accountForms = document.getElementById("account-forms");
+  const profileView = document.getElementById("profile-view");
+  const accountMessage = document.getElementById("account-message");
+  const loginForm = document.getElementById("login-form");
+  const registerForm = document.getElementById("register-form");
+  const passwordForm = document.getElementById("password-form");
+
+  function showAccountMessage(message, type) {
+    accountMessage.textContent = message;
+    accountMessage.className = `message ${type}`;
+    accountMessage.classList.remove("hidden");
+  }
+
+  function displayProfile(student) {
+    accountForms.classList.add("hidden");
+    profileView.classList.remove("hidden");
+    document.getElementById("profile-details").textContent =
+      `${student.name} · ${student.email} · Grade ${student.grade}`;
+
+    const enrolledActivities = document.getElementById("my-activities");
+    enrolledActivities.replaceChildren();
+    if (student.activities.length === 0) {
+      const emptyMessage = document.createElement("li");
+      emptyMessage.textContent = "You are not registered for any activities yet.";
+      enrolledActivities.appendChild(emptyMessage);
+    } else {
+      student.activities.forEach((activity) => {
+        const item = document.createElement("li");
+        item.textContent = `${activity.name} — ${activity.schedule}`;
+        enrolledActivities.appendChild(item);
+      });
+    }
+  }
+
+  async function loadProfile() {
+    try {
+      const response = await fetch("/students/me");
+      if (response.status === 401) {
+        accountForms.classList.remove("hidden");
+        profileView.classList.add("hidden");
+        return;
+      }
+      const student = await response.json();
+      if (!response.ok) {
+        throw new Error(student.detail || "Unable to load your profile");
+      }
+      displayProfile(student);
+    } catch (error) {
+      showAccountMessage("Failed to load your account. Please try again.", "error");
+      console.error("Error loading profile:", error);
+    }
+  }
+
+  async function submitAccountForm(url, payload) {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.detail || "An error occurred");
+    }
+    return result;
+  }
 
   // Function to fetch activities from API
   async function fetchActivities() {
@@ -155,6 +220,69 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      const result = await submitAccountForm("/auth/login", {
+        email: document.getElementById("login-email").value,
+        password: document.getElementById("login-password").value,
+      });
+      displayProfile({ ...result.student, activities: [] });
+      loginForm.reset();
+      await loadProfile();
+      showAccountMessage(result.message, "success");
+    } catch (error) {
+      showAccountMessage(error.message || "Failed to sign in.", "error");
+    }
+  });
+
+  registerForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      const result = await submitAccountForm("/auth/register", {
+        name: document.getElementById("student-name").value,
+        email: document.getElementById("student-email").value,
+        grade: document.getElementById("student-grade").value,
+        password: document.getElementById("register-password").value,
+      });
+      displayProfile({ ...result.student, activities: [] });
+      registerForm.reset();
+      await loadProfile();
+      showAccountMessage(result.message, "success");
+    } catch (error) {
+      showAccountMessage(error.message || "Failed to create account.", "error");
+    }
+  });
+
+  passwordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      const result = await submitAccountForm("/students/me/password", {
+        current_password: document.getElementById("current-password").value,
+        new_password: document.getElementById("new-password").value,
+      });
+      passwordForm.reset();
+      await fetch("/auth/logout", { method: "POST" });
+      accountForms.classList.remove("hidden");
+      profileView.classList.add("hidden");
+      showAccountMessage(result.message, "success");
+    } catch (error) {
+      showAccountMessage(error.message || "Failed to change password.", "error");
+    }
+  });
+
+  document.getElementById("logout-button").addEventListener("click", async () => {
+    try {
+      const result = await submitAccountForm("/auth/logout", {});
+      accountForms.classList.remove("hidden");
+      profileView.classList.add("hidden");
+      showAccountMessage(result.message, "success");
+    } catch (error) {
+      showAccountMessage(error.message || "Failed to sign out.", "error");
+    }
+  });
+
   // Initialize app
   fetchActivities();
+  loadProfile();
 });

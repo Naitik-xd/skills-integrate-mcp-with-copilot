@@ -13,6 +13,64 @@
     </header>
 
     <main>
+      <section id="account-container">
+        <h3>Student Account</h3>
+        <div id="account-forms">
+          <form id="login-form">
+            <h4>Sign in</h4>
+            <div class="form-group">
+              <label for="login-email">School email:</label>
+              <input type="email" id="login-email" required autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password:</label>
+              <input type="password" id="login-password" required autocomplete="current-password" />
+            </div>
+            <button type="submit">Sign in</button>
+          </form>
+
+          <form id="register-form">
+            <h4>Create account</h4>
+            <div class="form-group">
+              <label for="student-name">Name:</label>
+              <input type="text" id="student-name" required maxlength="80" autocomplete="name" />
+            </div>
+            <div class="form-group">
+              <label for="student-email">School email:</label>
+              <input type="email" id="student-email" required maxlength="254" autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label for="student-grade">Grade:</label>
+              <input type="text" id="student-grade" required maxlength="30" placeholder="e.g. 10th" />
+            </div>
+            <div class="form-group">
+              <label for="register-password">Password (at least 12 characters):</label>
+              <input type="password" id="register-password" required minlength="12" maxlength="128" autocomplete="new-password" />
+            </div>
+            <button type="submit">Create account</button>
+          </form>
+        </div>
+        <div id="profile-view" class="hidden">
+          <p id="profile-details"></p>
+          <h4>My activities</h4>
+          <ul id="my-activities"></ul>
+          <form id="password-form">
+            <h4>Change password</h4>
+            <div class="form-group">
+              <label for="current-password">Current password:</label>
+              <input type="password" id="current-password" required autocomplete="current-password" />
+            </div>
+            <div class="form-group">
+              <label for="new-password">New password (at least 12 characters):</label>
+              <input type="password" id="new-password" required minlength="12" maxlength="128" autocomplete="new-password" />
+            </div>
+            <button type="submit">Change password</button>
+          </form>
+          <button type="button" id="logout-button">Sign out</button>
+        </div>
+        <div id="account-message" class="message hidden" role="status" aria-live="polite"></div>
+      </section>
+
       <section id="activities-container">
         <h3>Available Activities</h3>
         <div id="activities-list">
